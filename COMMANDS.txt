@@ -1,0 +1,174 @@
+=====================================================
+  SMART CROP PLATFORM — COMPLETE CMD GUIDE
+  Run everything from Command Prompt (Windows)
+  or Terminal (Mac/Linux)
+=====================================================
+
+STEP 1: SETUP PROJECT
+─────────────────────────────────────────────────────
+Open Command Prompt (CMD) or Terminal
+
+# Go to your Desktop or any folder
+cd Desktop
+
+# Create project folder and enter it
+mkdir smart-crop-platform
+cd smart-crop-platform
+
+# (OR clone from GitHub after you push)
+# git clone https://github.com/YOUR_USERNAME/smart-crop-platform.git
+# cd smart-crop-platform
+
+
+STEP 2: INSTALL PYTHON DEPENDENCIES
+─────────────────────────────────────────────────────
+# Create virtual environment (recommended)
+python -m venv venv
+
+# Activate it:
+# Windows:
+venv\Scripts\activate
+# Mac/Linux:
+source venv/bin/activate
+
+# Install all packages
+pip install -r requirements.txt
+
+# This takes 3-5 minutes (PyTorch is large)
+
+
+STEP 3: SETUP DATA
+─────────────────────────────────────────────────────
+# Creates sample yield/weather data automatically
+python utils/download_data.py
+
+# (Optional) Download PlantVillage disease images
+# First: get kaggle.json from https://www.kaggle.com/settings → API
+# Place it in: C:\Users\YourName\.kaggle\kaggle.json
+python utils/download_data.py --plantvillage
+
+
+STEP 4: RUN THE APP
+─────────────────────────────────────────────────────
+python app.py
+
+# You will see:
+# ==================================================
+#   SmartCrop AI Platform starting...
+#   Open: http://localhost:8050
+# ==================================================
+
+# Open your browser and go to:
+# http://localhost:8050
+
+
+STEP 5: TRAIN MODELS (Optional but recommended)
+─────────────────────────────────────────────────────
+# Train yield forecaster (fast, ~2 min)
+python utils/train.py --module yield --crop Rice --state Kerala
+
+# Train disease detector (requires PlantVillage, ~30 min with GPU)
+python utils/train.py --module disease --epochs 20
+
+# Train with Optuna tuning (best results, slower)
+python utils/train.py --module yield --tune
+
+
+STEP 6: PUSH TO GITHUB
+─────────────────────────────────────────────────────
+# First time: create repo at https://github.com/new
+# Name it: smart-crop-platform
+
+# Initialize git
+git init
+git add .
+git commit -m "Initial commit: Smart Crop Intelligence Platform"
+
+# Connect to GitHub (replace YOUR_USERNAME)
+git remote add origin https://github.com/YOUR_USERNAME/smart-crop-platform.git
+git branch -M main
+git push -u origin main
+
+# Done! Your project is on GitHub ✅
+
+
+STEP 7: DEPLOY TO HUGGING FACE (Free cloud hosting)
+─────────────────────────────────────────────────────
+# 1. Go to: https://huggingface.co/new-space
+# 2. Fill in:
+#    - Name: smart-crop-platform
+#    - SDK: Docker
+#    - Visibility: Public
+# 3. Click Create Space
+
+# 4. Add HuggingFace as remote (replace YOUR_HF_USERNAME)
+git remote add hf https://huggingface.co/spaces/YOUR_HF_USERNAME/smart-crop-platform
+
+# 5. Push to HuggingFace
+git push hf main
+
+# 6. Wait ~5 minutes for build
+# 7. Your app is LIVE at:
+#    https://huggingface.co/spaces/YOUR_HF_USERNAME/smart-crop-platform
+
+
+DOCKER (Alternative deployment)
+─────────────────────────────────────────────────────
+# Build Docker image
+docker build -t smart-crop-platform .
+
+# Run container
+docker run -p 8050:7860 smart-crop-platform
+
+# Open: http://localhost:8050
+
+
+TROUBLESHOOTING
+─────────────────────────────────────────────────────
+Problem: "pip not found"
+Fix: python -m pip install -r requirements.txt
+
+Problem: "torch import error on CPU"
+Fix: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+
+Problem: App not opening in browser
+Fix: Try http://127.0.0.1:8050 instead of localhost:8050
+
+Problem: "Port 8050 already in use"
+Fix: python app.py --port 8051
+    Or set: set PORT=8051 (Windows) / export PORT=8051 (Mac/Linux)
+
+Problem: Kaggle download fails
+Fix: Make sure kaggle.json is in the right place:
+    Windows: C:\Users\YourName\.kaggle\kaggle.json
+    Mac/Linux: ~/.kaggle/kaggle.json
+    Then chmod 600 ~/.kaggle/kaggle.json (Mac/Linux only)
+
+
+WHAT EACH FILE DOES
+─────────────────────────────────────────────────────
+app.py                → Main web app (run this)
+requirements.txt      → Python packages to install
+Dockerfile            → Docker container config
+README.md             → Project documentation
+models/
+  disease_detector.py → ResNet-50 + Grad-CAM + SHAP
+  yield_forecaster.py → XGBoost + LSTM + ARIMA + Optuna
+utils/
+  download_data.py    → Downloads datasets
+  train.py            → Trains all models
+data/                 → Datasets go here (auto-created)
+
+
+PROJECT COVERS THESE JD REQUIREMENTS
+─────────────────────────────────────────────────────
+✅ Python                   → Entire codebase
+✅ Deep Learning            → ResNet-50 fine-tuning
+✅ ML Algorithms            → XGBoost, LSTM, ARIMA
+✅ Explainable AI (XAI)     → Grad-CAM + SHAP
+✅ Data Analytics           → Real agri data + EDA
+✅ Visualization            → Plotly Dash dashboard
+✅ Cloud Computing          → HuggingFace Spaces
+✅ Agriculture Domain       → PlantVillage + crop data
+✅ Scalability              → Docker + modular design
+✅ Optimize ML models       → Optuna hyperparameter tuning
